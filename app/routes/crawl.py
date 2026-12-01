@@ -87,8 +87,10 @@ def crawl_bfs(url: str, base_url: str, max_depth: int) -> Dict:
             parsed_url = urlparse(current_url)
             if parsed_url.query:
                 sitemap[current_url]['queries'] = [
-                    {'name': k, 'value': v} 
-                    for k, v in [q.split('=') for q in parsed_url.query.split('&')]
+                    {'name': k, 'value': v if len(parts) > 1 else ''}
+                    for q in parsed_url.query.split('&')
+                    for parts in [q.split('=', 1)]
+                    for k, v in [parts if len(parts) == 2 else (parts[0], '')]
                 ]
 
             # Extract form details
